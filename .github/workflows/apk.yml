@@ -15,4 +15,4 @@ jobs:
           pip install buildozer setuptools cython==0.29.34
       - run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
-        with: {name: apk, path: bin/*.apk}          if-no-files-found: ignore
+        with: {name: apk, path: bin/*.apk}
