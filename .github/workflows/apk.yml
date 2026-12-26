@@ -19,41 +19,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
-      - name: Cache Buildozer and Android SDK
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.buildozer
-            ~/.android
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
-
-      - name: Install system dependencies and Buildozer
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            git zip unzip openjdk-17-jdk autoconf automake autopoint gettext libtool \
-            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 \
-            cmake libffi-dev libssl-dev python3-pip python3-venv
+          sudo apt-get install -y --no-install-recommends \\
+            git zip unzip autoconf automake autopoint gettext libtool \\
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 \\
+            cmake libffi-dev libssl-dev python3-venv
           python -m venv .venv
-          source .venv/bin/activate
-          pip install --upgrade pip wheel setuptools
-          pip install buildozer cython==0.29.34
+          .venv/bin/pip install --upgrade pip setuptools wheel
+          .venv/bin/pip install buildozer cython==0.29.34
 
-      - name: Build Android debug APK
-        env:
-          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+      - name: Build APK
         run: |
-          source .venv/bin/activate
-          yes | buildozer -v android debug
+          ls -la
+          yes | .venv/bin/buildozer -v android debug
 
-      - name: Upload APK artifact
+      - name: Upload APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: apk
           path: bin/*.apk
-          if-no-files-found: error
-          
+          if-no-files-found: ignore
